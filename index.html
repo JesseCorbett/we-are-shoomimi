@@ -24,16 +24,37 @@
     }
 
     body {
-      min-height: 100dvh;
+      max-height: 100dvh;
       background-color: #CC0000;
       color: #FFD900;
       font-family: 'Stalinist One', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      text-transform: uppercase;
       display: grid;
       place-items: center;
       padding: 2rem;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    #bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 6s ease-in;
+    }
+
+    #bg-video.playing {
+      opacity: 1;
     }
 
     main {
+      position: relative;
+      z-index: 1;
       display: grid;
       grid-template-rows: auto auto auto;
       justify-items: center;
@@ -41,7 +62,7 @@
       gap: clamp(1.5rem, 4vh, 3rem);
       text-align: center;
       width: 100%;
-      max-width: 1000px;
+      max-width: 1200px;
     }
 
     h1 {
@@ -59,8 +80,11 @@
       max-height: 55vh;
       height: auto;
       object-fit: contain;
-      cursor: pointer;
       transition: scale 0.2s ease;
+    }
+
+    #hero-image:not(.playing) {
+      cursor: pointer;
     }
 
     #hero-image:not(.playing):hover {
@@ -92,21 +116,43 @@
       font-weight: 700;
       line-height: 1.2;
     }
+
+    .credit {
+      position: fixed;
+      bottom: 0.1rem;
+      right: 0.2rem;
+      z-index: 2;
+      font-size: 0.6rem;
+      text-transform: none;
+      opacity: 0.5;
+      pointer-events: none;
+    }
   </style>
 </head>
 
 <body>
+  <video id="bg-video" src="flag.mp4" muted loop playsinline preload="auto"></video>
   <main>
-    <h1>No</h1>
+    <h1>No!</h1>
+    <!--  Art by Kouzen  -->
     <img id="hero-image" src="patriotminion.png" alt="The Real Shoomimi">
     <p class="tagline">We are Shoomimi</p>
     <audio id="theme" style="display: none" src="anthem.mp3"></audio>
   </main>
+  <div class="credit">patriotminion by Kouzen</div>
   <script>
-    const hero = document.getElementById("hero-image")
+    const hero = document.getElementById("hero-image");
+    const bgVideo = document.getElementById("bg-video");
+    const theme = document.getElementById("theme");
+
     hero.addEventListener("click", () => {
-      hero.classList.add("playing")
-      document.getElementById("theme").play();
+      if (hero.classList.contains("playing")) return;
+      hero.classList.add("playing");
+      theme.play();
+      setTimeout(() => {
+        bgVideo.classList.add("playing");
+        bgVideo.play();
+      }, 1000)
     });
   </script>
 </body>
