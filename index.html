@@ -5,7 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>We are Shoomimi</title>
-  <meta name="theme-color" content="#d60000">
+  <meta name="theme-color" content="#CC0000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Stalinist+One&display=swap" rel="stylesheet">
   <style>
     *,
     *::before,
@@ -22,9 +25,9 @@
 
     body {
       min-height: 100dvh;
-      background-color: #d60000;
-      color: #ffffff;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #CC0000;
+      color: #FFD900;
+      font-family: 'Stalinist One', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: grid;
       place-items: center;
       padding: 2rem;
@@ -38,22 +41,49 @@
       gap: clamp(1.5rem, 4vh, 3rem);
       text-align: center;
       width: 100%;
-      max-width: 900px;
+      max-width: 1000px;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(3rem, 8vw, 6rem);
+      font-size: clamp(3rem, 12vw, 10rem);
       font-weight: 800;
       line-height: 1.1;
+      font-style: italic;
     }
 
-    .hero-image {
+    #hero-image {
+      margin-top: -30px;
       display: block;
       width: min(80vw, 560px);
       max-height: 55vh;
       height: auto;
       object-fit: contain;
+      cursor: pointer;
+      transition: scale 0.2s ease;
+    }
+
+    #hero-image:not(.playing):hover {
+      scale: 1.03;
+      animation: subtle-shake 0.16s linear infinite;
+    }
+
+    @keyframes subtle-shake {
+      0%, 100% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+      20% {
+        transform: translate(-1px, 0.5px) rotate(-0.4deg);
+      }
+      40% {
+        transform: translate(1px, -0.5px) rotate(0.4deg);
+      }
+      60% {
+        transform: translate(-1px, -0.5px) rotate(0.3deg);
+      }
+      80% {
+        transform: translate(1px, 0.5px) rotate(-0.3deg);
+      }
     }
 
     .tagline {
@@ -68,10 +98,17 @@
 <body>
   <main>
     <h1>No</h1>
-    <!-- Replace src with your image filename once ready -->
-    <img class="hero-image" src="shoomimi.png" alt="Shoomimi">
+    <img id="hero-image" src="patriotminion.png" alt="The Real Shoomimi">
     <p class="tagline">We are Shoomimi</p>
+    <audio id="theme" style="display: none" src="anthem.mp3"></audio>
   </main>
+  <script>
+    const hero = document.getElementById("hero-image")
+    hero.addEventListener("click", () => {
+      hero.classList.add("playing")
+      document.getElementById("theme").play();
+    });
+  </script>
 </body>
 
 </html>
