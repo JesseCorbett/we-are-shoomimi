@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#008080">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Stalinist+One&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&family=Stalinist+One&display=swap" rel="stylesheet">
   <style>
     *,
     *::before,
@@ -29,7 +29,7 @@
 
     body {
       max-height: 100dvh;
-      background-color: #CC0000;
+      background-color: #00b3b3;
       color: #FFD900;
       font-family: 'Stalinist One', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       text-transform: uppercase;
@@ -38,6 +38,11 @@
       padding: 2rem;
       user-select: none;
       overflow: hidden;
+      transition: background-color 1.9s ease-in;
+    }
+
+    body.playing {
+      background-color: #CC0000;
     }
 
     #bg-video {
@@ -54,6 +59,65 @@
 
     #bg-video.playing {
       opacity: 1;
+    }
+
+    #intro-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      opacity: 1;
+      /*transition: opacity 1.4s ease-out;*/
+    }
+
+    #intro-layer.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #claim-btn {
+      appearance: none;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1.1rem 1.75rem;
+      background: linear-gradient(135deg, #F9B8C8 0%, #E7AFDF 52%, #CCA8E9 100%);
+      color: #3D1A3D;
+      border: 2px solid #FCE4EE;
+      border-radius: 16px;
+      box-shadow: 0 5px 0 #8E4B79;
+      font-family: 'Sniglet', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      font-weight: 800;
+      text-transform: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+
+    #claim-btn:hover {
+      filter: brightness(1.04);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #8E4B79;
+    }
+
+    #claim-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #8E4B79;
+    }
+
+    #claim-btn:focus-visible {
+      outline: 3px solid #F9B8C8;
+      outline-offset: 4px;
+    }
+
+    #claim-btn img {
+      display: block;
+      width: clamp(96px, 18vw, 144px);
+      height: auto;
+      pointer-events: none;
     }
 
     main {
@@ -75,6 +139,12 @@
       font-weight: 800;
       line-height: 1.1;
       font-style: italic;
+      opacity: 0;
+      transition: opacity 1.75s ease-in;
+    }
+
+    h1.visible {
+      opacity: 1;
     }
 
     #hero-image {
@@ -84,34 +154,12 @@
       max-height: 55vh;
       height: auto;
       object-fit: contain;
-      transition: scale 0.2s ease;
+      opacity: 0;
+      transition: opacity 1.75s ease-in;
     }
 
-    #hero-image:not(.playing) {
-      cursor: pointer;
-    }
-
-    #hero-image:not(.playing):hover {
-      scale: 1.03;
-      animation: subtle-shake 0.16s linear infinite;
-    }
-
-    @keyframes subtle-shake {
-      0%, 100% {
-        transform: translate(0, 0) rotate(0deg);
-      }
-      20% {
-        transform: translate(-1px, 0.5px) rotate(-0.4deg);
-      }
-      40% {
-        transform: translate(1px, -0.5px) rotate(0.4deg);
-      }
-      60% {
-        transform: translate(-1px, -0.5px) rotate(0.3deg);
-      }
-      80% {
-        transform: translate(1px, 0.5px) rotate(-0.3deg);
-      }
+    #hero-image.visible {
+      opacity: 1;
     }
 
     .tagline {
@@ -119,6 +167,12 @@
       font-size: clamp(2rem, 5vw, 4rem);
       font-weight: 700;
       line-height: 1.2;
+      opacity: 0;
+      transition: opacity 3s ease-out;
+    }
+
+    .tagline.visible {
+      opacity: 1;
     }
 
     .credit {
@@ -128,36 +182,76 @@
       z-index: 2;
       font-size: 0.6rem;
       text-transform: none;
-      opacity: 0.5;
+      opacity: 0;
       pointer-events: none;
+      transition: opacity 1.75s ease-in;
+    }
+
+    .credit.visible {
+      opacity: 0.5;
     }
   </style>
 </head>
 
 <body>
   <video id="bg-video" src="flag.mp4" muted loop playsinline preload="auto"></video>
+  <div id="intro-layer">
+    <button id="claim-btn" type="button">
+      <!--  Emote by Shoomimi, who is a good sport about some light jabbing :)  -->
+      <img src="umactually-4x.webp" alt="">
+      <span>I am Shoomimi!</span>
+    </button>
+  </div>
   <main>
-    <h1>No!</h1>
+    <h1 id="hero-title">No!</h1>
     <!--  Art by Kouzen  -->
     <img id="hero-image" src="patriotminion.png" alt="The Real Shoomimi">
-    <p class="tagline">We are Shoomimi</p>
+    <p id="tagline" class="tagline">We are Shoomimi</p>
     <!--  Music by Communism  -->
-    <audio id="theme" style="display: none" src="anthem.mp3"></audio>
+    <audio id="theme" style="display: none" src="anthem.mp3" preload="auto"></audio>
   </main>
-  <div class="credit">patriotminion by Kouzen</div>
+  <div id="credit" class="credit">patriotminion by Kouzen</div>
   <script>
+    const introLayer = document.getElementById("intro-layer");
+    const claimBtn = document.getElementById("claim-btn");
+    const heroTitle = document.getElementById("hero-title");
     const hero = document.getElementById("hero-image");
+    const tagline = document.getElementById("tagline");
+    const credit = document.getElementById("credit");
     const bgVideo = document.getElementById("bg-video");
     const theme = document.getElementById("theme");
 
-    hero.addEventListener("click", () => {
-      if (hero.classList.contains("playing")) return;
-      hero.classList.add("playing");
-      theme.play();
+    function startReveal() {
+      introLayer.classList.add("hidden");
+      document.body.classList.add("playing");
+
       setTimeout(() => {
-        bgVideo.classList.add("playing");
-        bgVideo.play();
-      }, 1000)
+        heroTitle.classList.add("visible");
+        hero.classList.add("visible");
+        credit.classList.add("visible");
+
+        setTimeout(() => {
+          tagline.classList.add("visible");
+        }, 4500);
+
+        setTimeout(() => {
+          bgVideo.classList.add("playing");
+          bgVideo.play();
+        }, 1500);
+      }, 700);
+    }
+
+    let started = false;
+    claimBtn.addEventListener("click", () => {
+      if (started) return;
+      started = true;
+
+      const playPromise = theme.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.then(startReveal, startReveal);
+      } else {
+        startReveal();
+      }
     });
   </script>
 </body>
